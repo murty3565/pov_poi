@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101614">
+<meta name="description" content="Mobile guide to New Zealand's best rock climbing areas — sport, trad and bouldering.">
+<title>NZ Climb — Aotearoa Rock Climbing Guide</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --bg:#101614; --bg2:#18211d; --card:#1d2925; --card2:#243430;
+    --line:#2e403a; --text:#e8f0ec; --muted:#93a89f; --dim:#6b7f77;
+    --accent:#4cd6a4; --accent-dk:#0f8f66; --amber:#f2b84b; --red:#e46a5a;
+    --sport:#4cd6a4; --trad:#f2b84b; --boulder:#7db8f0; --alpine:#c99df2;
+    --radius:16px; --nav-h:64px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{font-size:16px}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;
+    max-width:520px;margin:0 auto;min-height:100vh;
+    padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  }
+  h1,h2,h3{line-height:1.25;font-weight:700}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,var(--bg) 70%,transparent);
+    padding:14px 16px 10px;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{flex:none}
+  .brand h1{font-size:1.15rem;letter-spacing:.02em}
+  .brand small{display:block;color:var(--muted);font-size:.72rem;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+  .back-btn{
+    display:none;align-items:center;gap:6px;color:var(--accent);
+    font-weight:600;font-size:.95rem;padding:4px 0;
+  }
+
+  main{padding:0 16px}
+  .screen{display:none;animation:fade .18s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---------- search & filters ---------- */
+  .search-row{display:flex;gap:8px;margin-bottom:12px}
+  .search-box{
+    flex:1;display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  }
+  .search-box input{
+    flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:.95rem;
+  }
+  .search-box input::placeholder{color:var(--dim)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;padding:7px 14px;border-radius:999px;font-size:.85rem;font-weight:600;
+    background:var(--card);border:1px solid var(--line);color:var(--muted);
+  }
+  .chip.on{background:var(--accent-dk);border-color:var(--accent-dk);color:#fff}
+
+  /* ---------- area cards ---------- */
+  .count-line{color:var(--dim);font-size:.8rem;margin:2px 2px 10px}
+  .area-card{
+    width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px;margin-bottom:12px;
+    display:flex;flex-direction:column;gap:8px;transition:transform .08s ease;
+  }
+  .area-card:active{transform:scale(.985)}
+  .area-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .area-top h3{font-size:1.05rem}
+  .area-top .region{color:var(--muted);font-size:.8rem;margin-top:2px}
+  .fav-btn{font-size:1.3rem;color:var(--dim);padding:2px 4px;line-height:1}
+  .fav-btn.on{color:var(--amber)}
+  .area-desc{color:var(--muted);font-size:.87rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .tag{font-size:.72rem;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+  .tag.sport{background:rgba(76,214,164,.14);color:var(--sport)}
+  .tag.trad{background:rgba(242,184,75,.14);color:var(--trad)}
+  .tag.boulder{background:rgba(125,184,240,.14);color:var(--boulder)}
+  .tag.alpine{background:rgba(201,157,242,.14);color:var(--alpine)}
+  .tag.plain{background:var(--card2);color:var(--muted);text-transform:none;font-weight:600}
+
+  /* ---------- area detail ---------- */
+  .detail-hero{
+    background:linear-gradient(160deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-bottom:14px;
+  }
+  .detail-hero h2{font-size:1.35rem;margin-bottom:2px}
+  .detail-hero .region{color:var(--muted);font-size:.88rem;margin-bottom:10px}
+  .detail-hero p{color:var(--muted);font-size:.9rem;margin-top:10px}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .fact .k{color:var(--dim);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .fact .v{font-size:.9rem;font-weight:600;margin-top:2px}
+  .section-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:18px 2px 10px;font-weight:700}
+  .route{
+    display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;
+  }
+  .grade-badge{
+    flex:none;min-width:46px;text-align:center;font-weight:800;font-size:.95rem;
+    padding:7px 6px;border-radius:10px;background:var(--card2);
+  }
+  .grade-badge.sport{color:var(--sport)} .grade-badge.trad{color:var(--trad)}
+  .grade-badge.boulder{color:var(--boulder)} .grade-badge.alpine{color:var(--alpine)}
+  .route .r-name{font-weight:600;font-size:.93rem}
+  .route .r-meta{color:var(--dim);font-size:.76rem;margin-top:1px}
+  .stars{margin-left:auto;color:var(--amber);font-size:.8rem;letter-spacing:1px;flex:none}
+  .notice{
+    display:flex;gap:10px;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.25);
+    border-radius:12px;padding:12px;color:var(--muted);font-size:.83rem;margin-top:16px;
+  }
+
+  /* ---------- map ---------- */
+  .map-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:14px}
+  .map-wrap svg{width:100%;height:auto;display:block}
+  .island{fill:#26362f;stroke:#3a5148;stroke-width:1}
+  .pin{cursor:pointer}
+  .pin circle{fill:var(--accent);stroke:var(--bg);stroke-width:1.6;transition:r .1s}
+  .pin:active circle{r:7}
+  .pin text{fill:var(--muted);font-size:6.5px;font-family:inherit}
+  .map-hint{color:var(--dim);font-size:.8rem;text-align:center;margin-bottom:8px}
+
+  /* ---------- grades table ---------- */
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+  table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:340px}
+  th,td{padding:9px 12px;text-align:center;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+  tr:last-child td{border-bottom:0}
+  td:first-child{font-weight:700;color:var(--accent)}
+  .grades-note{color:var(--muted);font-size:.84rem;margin:10px 2px 18px}
+
+  /* ---------- info ---------- */
+  .info-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+  .info-card h3{font-size:.98rem;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .info-card p,.info-card li{color:var(--muted);font-size:.87rem}
+  .info-card ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
+
+  .empty{color:var(--dim);text-align:center;padding:40px 20px;font-size:.9rem}
+
+  /* ---------- bottom nav ---------- */
+  nav{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:520px;z-index:30;
+    background:rgba(20,28,25,.92);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+    display:flex;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav button{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--dim);font-size:.66rem;font-weight:600;letter-spacing:.02em;
+  }
+  nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  nav button.on{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="back-btn" id="backBtn" onclick="goBack()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    Back
+  </button>
+  <div class="brand" id="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#0f8f66"/><path d="M6 26 L15 9 L20 18 L23 13 L28 26 Z" fill="#e8f0ec"/><circle cx="24" cy="8" r="2.4" fill="#f2b84b"/></svg>
+    <div>
+      <h1>NZ Climb</h1>
+      <small>Aotearoa climbing guide</small>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ AREAS ============ -->
+  <section class="screen" id="screen-areas">
+    <div class="search-row">
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6b7f77" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Search crags, regions, routes…" oninput="renderAreas()">
+      </div>
+    </div>
+    <div class="chips" id="filterChips"></div>
+    <div class="count-line" id="countLine"></div>
+    <div id="areaList"></div>
+  </section>
+
+  <!-- ============ AREA DETAIL ============ -->
+  <section class="screen" id="screen-detail"><div id="detailContent"></div></section>
+
+  <!-- ============ MAP ============ -->
+  <section class="screen" id="screen-map">
+    <p class="map-hint">Tap a pin to open the crag guide</p>
+    <div class="map-wrap">
+      <svg viewBox="0 0 200 290" id="nzMap" role="img" aria-label="Map of New Zealand climbing areas">
+        <!-- North Island -->
+        <path class="island" d="M94,8 L101,22 L118,48 L124,60 L126,72 L124,84 L115,100 L109,112 L114,127 L120,141 L123,153 L131,159 L136,146 L146,130 L153,119 L162,107 L168,99 L175,79 L166,76 L155,79 L143,79 L134,66 L132,58 L124,52 L114,38 L103,24 Z"/>
+        <!-- South Island -->
+        <path class="island" d="M98,137 L103,152 L112,155 L116,152 L110,166 L107,176 L100,190 L94,201 L100,205 L98,211 L90,214 L82,226 L72,238 L63,248 L49,257 L33,260 L19,256 L8,250 L15,237 L25,224 L42,207 L58,192 L72,178 L76,163 L86,150 Z"/>
+        <!-- Stewart Island -->
+        <ellipse class="island" cx="26" cy="273" rx="7" ry="5"/>
+        <g id="mapPins"></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============ GRADES ============ -->
+  <section class="screen" id="screen-grades">
+    <h2 style="font-size:1.1rem;margin:4px 2px 6px">Grade conversion</h2>
+    <p class="grades-note">New Zealand uses the open-ended <strong>Ewbank</strong> system for roped climbing and the <strong>V-scale</strong> for bouldering.</p>
+    <div class="section-title">Routes — Ewbank / French / YDS</div>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Ewbank (NZ)</th><th>French</th><th>YDS (USA)</th><th>Feels like</th></tr>
+        <tr><td>12–14</td><td>3–4a</td><td>5.4–5.6</td><td>Beginner</td></tr>
+        <tr><td>15–16</td><td>4b–5a</td><td>5.7–5.8</td><td>Easy</td></tr>
+        <tr><td>17–18</td><td>5b–5c</td><td>5.9–5.10a</td><td>Moderate</td></tr>
+        <tr><td>19–20</td><td>6a–6a+</td><td>5.10b–c</td><td>Intermediate</td></tr>
+        <tr><td>21–22</td><td>6b–6b+</td><td>5.10d–5.11b</td><td>Solid</td></tr>
+        <tr><td>23–24</td><td>6c–7a</td><td>5.11c–5.12a</td><td>Hard</td></tr>
+        <tr><td>25–26</td><td>7a+–7b+</td><td>5.12b–d</td><td>Very hard</td></tr>
+        <tr><td>27–28</td><td>7c–8a</td><td>5.13a–c</td><td>Expert</td></tr>
+        <tr><td>29–31</td><td>8a+–8b+</td><td>5.13d–5.14b</td><td>Elite</td></tr>
+        <tr><td>32+</td><td>8c+</td><td>5.14c+</td><td>World class</td></tr>
+      </table>
+    </div>
+    <div class="section-title">Bouldering — V-scale / Font</div>
+    <div class="table-scroll">
+      <table>
+        <tr><th>V-scale</th><th>Font</th><th>Feels like</th></tr>
+        <tr><td>V0–V1</td><td>4–5</td><td>Beginner</td></tr>
+        <tr><td>V2–V3</td><td>5+–6A+</td><td>Easy–moderate</td></tr>
+        <tr><td>V4–V5</td><td>6B–6C+</td><td>Intermediate</td></tr>
+        <tr><td>V6–V7</td><td>7A–7A+</td><td>Hard</td></tr>
+        <tr><td>V8–V9</td><td>7B–7C</td><td>Very hard</td></tr>
+        <tr><td>V10+</td><td>7C+ and up</td><td>Expert</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ SAVED ============ -->
+  <section class="screen" id="screen-saved">
+    <h2 style="font-size:1.1rem;margin:4px 2px 12px">Saved crags</h2>
+    <div id="savedList"></div>
+  </section>
+
+  <!-- ============ INFO ============ -->
+  <section class="screen" id="screen-info">
+    <div class="info-card">
+      <h3>🌦️ Seasons & weather</h3>
+      <p>Summer (Dec–Feb) suits alpine and South Island granite; autumn (Mar–May) brings the best friction at Castle Hill and Wanaka. North Island limestone like Waitomo and Paynes Ford climbs well most of the year but avoid it after heavy rain — the rock is fragile when wet.</p>
+    </div>
+    <div class="info-card">
+      <h3>🪪 Access & etiquette</h3>
+      <ul>
+        <li>Many crags sit on private farmland or Māori land — respect rāhui and closures.</li>
+        <li>Kura Tāwhiti (Castle Hill) is a place of great cultural significance to Ngāi Tahu; some tors are off-limits.</li>
+        <li>Leave gates as you find them, take all rubbish out, keep dogs away from stock.</li>
+        <li>Check <strong>climbnz.org.nz</strong> (NZ Alpine Club) for current access status before you go.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>⚠️ Safety</h3>
+      <ul>
+        <li>NZ weather changes fast — carry layers even on short crag days.</li>
+        <li>Bolting standards vary; older crags may have aging fixed gear. Back it up.</li>
+        <li>Cell coverage is patchy in the mountains — tell someone your plans or carry a PLB.</li>
+        <li>In an emergency call <strong>111</strong>.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>📖 About this guide</h3>
+      <p>NZ Climb is an offline-friendly pocket guide with a curated selection of Aotearoa's best-known crags and classic lines. It is a starting point, not a full guidebook — always cross-check route info, grades and access with a current local guidebook or climbnz.org.nz.</p>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-screen="areas" onclick="show('areas')">
+    <svg viewBox="0 0 24 24"><path d="M3 20 L9 7 L13 14 L15.5 10 L21 20 Z"/></svg>Crags
+  </button>
+  <button data-screen="map" onclick="show('map')">
+    <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>Map
+  </button>
+  <button data-screen="grades" onclick="show('grades')">
+    <svg viewBox="0 0 24 24"><path d="M4 17h16M4 12h10M4 7h16"/></svg>Grades
+  </button>
+  <button data-screen="saved" onclick="show('saved')">
+    <svg viewBox="0 0 24 24"><path d="M12 17.3 5.8 21l1.6-7L2 9.3l7-.6L12 2l3 6.7 7 .6-5.4 4.7 1.6 7Z"/></svg>Saved
+  </button>
+  <button data-screen="info" onclick="show('info')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>Info
+  </button>
+</nav>
+
+<script>
+/* ================= DATA ================= */
+const AREAS = [
+  {
+    id:"castle-hill", name:"Castle Hill / Kura Tāwhiti", region:"Canterbury, South Island",
+    disciplines:["boulder"], rock:"Limestone", season:"Mar–Nov (best friction)",
+    approach:"5–20 min walk", mapX:80, mapY:194, labelDy:7,
+    desc:"World-famous limestone bouldering among surreal tors on a high basin off Arthur's Pass road. Slopey, technical and humbling — thousands of problems from V0 to double digits. A wāhi tapu of deep significance to Ngāi Tahu; treat it with respect.",
+    routes:[
+      {name:"The Egg", grade:"V3", type:"boulder", stars:3, note:"Iconic slopey rounded classic"},
+      {name:"Jabberwocky", grade:"V5", type:"boulder", stars:3, note:"Quintessential Castle Hill compression"},
+      {name:"Flying Frenchman", grade:"V4", type:"boulder", stars:2, note:"Dynamic and photogenic"},
+      {name:"Baby Face", grade:"V1", type:"boulder", stars:2, note:"Perfect warm-up slab"},
+      {name:"Clean Surf", grade:"V7", type:"boulder", stars:3, note:"Powerful test-piece"}
+    ]
+  },
+  {
+    id:"paynes-ford", name:"Paynes Ford", region:"Golden Bay, South Island",
+    disciplines:["sport"], rock:"Limestone", season:"Year-round; best Oct–Apr",
+    approach:"2–10 min walk", mapX:95, mapY:144,
+    desc:"NZ's premier sport-climbing crag: steep, pocketed limestone walls in lush bush near Tākaka, with the legendary Hangdog camp next door. Friendly grades, big jugs and a laid-back scene.",
+    routes:[
+      {name:"Absolution", grade:"21", type:"sport", stars:3, note:"The area classic — long and pumpy"},
+      {name:"Grace Under Pressure", grade:"24", type:"sport", stars:3, note:"Sustained pocket pulling"},
+      {name:"Beached Whale", grade:"17", type:"sport", stars:2, note:"Great first lead territory"},
+      {name:"Tribal Law", grade:"26", type:"sport", stars:3, note:"Steep endurance test"},
+      {name:"Happy Camper", grade:"19", type:"sport", stars:2, note:"Juggy crowd-pleaser"}
+    ]
+  },
+  {
+    id:"wanaka", name:"Wanaka — Hospital Flat", region:"Otago, South Island",
+    disciplines:["sport","trad"], rock:"Schist", season:"Oct–May",
+    approach:"5–15 min walk", mapX:44, mapY:225,
+    desc:"Sunny roadside schist crags up the Matukituki Valley road with lake and mountain views. Technical face climbing on edges and seams, from friendly slabs to fierce thin test-pieces.",
+    routes:[
+      {name:"Fanfare", grade:"16", type:"sport", stars:2, note:"Classic intro slab"},
+      {name:"Gladiator", grade:"22", type:"sport", stars:3, note:"Sustained edging masterpiece"},
+      {name:"Bathtub Mary", grade:"19", type:"sport", stars:2, note:"Varied and photogenic"},
+      {name:"Cardrona Crack", grade:"18", type:"trad", stars:2, note:"Honest gear-protected line"},
+      {name:"X-Static", grade:"25", type:"sport", stars:3, note:"Thin, technical, brilliant"}
+    ]
+  },
+  {
+    id:"charleston", name:"Charleston", region:"West Coast, South Island",
+    disciplines:["trad","sport"], rock:"Granite", season:"Oct–Apr (watch the swell)",
+    approach:"10–30 min walk", mapX:76, mapY:166,
+    desc:"Wild sea-cliff climbing on golden granite south of Westport. Splitter cracks, wave-washed platforms and a big-adventure feel — the closest thing NZ has to ocean-side trad paradise.",
+    routes:[
+      {name:"Nirvana", grade:"18", type:"trad", stars:3, note:"Perfect hand crack above the sea"},
+      {name:"Rain Dogs", grade:"21", type:"trad", stars:3, note:"Steep jamming, all-time classic"},
+      {name:"Sea Change", grade:"16", type:"trad", stars:2, note:"Great first sea-cliff lead"},
+      {name:"Foam Dome", grade:"23", type:"sport", stars:2, note:"Bolted face beside the cracks"}
+    ]
+  },
+  {
+    id:"wharepapa", name:"Wharepapa South / Froggatt Edge", region:"Waikato, North Island",
+    disciplines:["sport","trad"], rock:"Ignimbrite", season:"Year-round",
+    approach:"5–15 min walk", mapX:134, mapY:87,
+    desc:"The North Island's climbing heartland: pocketed ignimbrite crags scattered across rolling farmland, with Froggatt Edge the jewel. Hundreds of routes, a café and campground at the crossroads.",
+    routes:[
+      {name:"Snake Eyes", grade:"18", type:"sport", stars:3, note:"Froggatt's must-do line"},
+      {name:"The Mangler", grade:"22", type:"sport", stars:3, note:"Steep pockets, big moves"},
+      {name:"Sheep Thrills", grade:"15", type:"sport", stars:2, note:"Ideal beginner lead"},
+      {name:"Crack of Noon", grade:"17", type:"trad", stars:2, note:"Friendly gear route"},
+      {name:"Full Metal Jacket", grade:"25", type:"sport", stars:2, note:"Powerful crux sequence"}
+    ]
+  },
+  {
+    id:"whanganui-bay", name:"Whanganui Bay", region:"Lake Taupō, North Island",
+    disciplines:["trad","sport"], rock:"Ignimbrite", season:"Oct–May",
+    approach:"5–20 min walk", mapX:137, mapY:101,
+    desc:"Tall ignimbrite walls above the western shore of Lake Taupō on Māori land — please respect the community and any rāhui. Long adventurous pitches with lake views; the spiritual home of NZ hard trad.",
+    routes:[
+      {name:"The Missing Link", grade:"24", type:"trad", stars:3, note:"Historic hard classic"},
+      {name:"Golden Bay Wall", grade:"19", type:"trad", stars:3, note:"Superb long pitch"},
+      {name:"Lake View Arête", grade:"17", type:"sport", stars:2, note:"Position over the water"},
+      {name:"Tihoi Express", grade:"21", type:"sport", stars:2, note:"Sustained face climbing"}
+    ]
+  },
+  {
+    id:"mt-eden", name:"Mt Eden Quarry", region:"Auckland, North Island",
+    disciplines:["sport"], rock:"Basalt", season:"Year-round (dries fast)",
+    approach:"2 min walk", mapX:123, mapY:60,
+    desc:"Auckland's urban crag — a historic bluestone quarry minutes from the CBD. Slippery-when-polished basalt walls that have trained generations of Auckland climbers. Perfect after-work laps.",
+    routes:[
+      {name:"Zorro", grade:"17", type:"sport", stars:2, note:"Quarry classic zig-zag"},
+      {name:"The Drainpipe", grade:"14", type:"sport", stars:1, note:"Everyone's first Eden route"},
+      {name:"Blackball", grade:"21", type:"sport", stars:2, note:"Technical basalt face"},
+      {name:"City Limits", grade:"23", type:"sport", stars:2, note:"Thin urban test-piece"}
+    ]
+  },
+  {
+    id:"port-hills", name:"Port Hills — Britten Crag", region:"Christchurch, South Island",
+    disciplines:["sport"], rock:"Volcanic (trachyte)", season:"Year-round",
+    approach:"5–10 min walk", mapX:93, mapY:202,
+    desc:"Christchurch's after-work playground high above Lyttelton Harbour. Sunny, quick-drying volcanic rock with sweeping views — Britten, Cattlestop and The Tors offer sport routes for every grade.",
+    routes:[
+      {name:"Little Wonder", grade:"16", type:"sport", stars:2, note:"Friendly and popular"},
+      {name:"Harbour Lights", grade:"19", type:"sport", stars:3, note:"Best views in Ōtautahi"},
+      {name:"Shaken Not Stirred", grade:"22", type:"sport", stars:2, note:"Crimpy crux above the lip"},
+      {name:"Gondola Direct", grade:"24", type:"sport", stars:2, note:"Steep and sustained"}
+    ]
+  },
+  {
+    id:"sebastopol", name:"Sebastopol Bluffs", region:"Aoraki/Mt Cook, South Island",
+    disciplines:["sport","alpine"], rock:"Greywacke", season:"Nov–Apr",
+    approach:"15–30 min walk", mapX:57, mapY:207,
+    desc:"Sport climbing under the highest peaks in the country. Solid greywacke bluffs near Mt Cook Village — a rarity in the Southern Alps — plus easy access to alpine rock on Sebastopol itself.",
+    routes:[
+      {name:"Red Arête", grade:"14", type:"sport", stars:3, note:"Legendary easy multi-pitch"},
+      {name:"Aoraki Face", grade:"18", type:"sport", stars:2, note:"Big-mountain backdrop"},
+      {name:"Kea Line", grade:"21", type:"sport", stars:2, note:"Watch your pack — keas!"},
+      {name:"Foliation", grade:"16", type:"alpine", stars:2, note:"Alpine-flavoured outing"}
+    ]
+  },
+  {
+    id:"long-beach", name:"Long Beach", region:"Dunedin, Otago, South Island",
+    disciplines:["trad","sport","boulder"], rock:"Basalt", season:"Oct–Apr",
+    approach:"2–5 min walk", mapX:65, mapY:247,
+    desc:"Dunedin's beloved seaside crag: columnar basalt walls rising straight off the sand, with cracks for the trad devotee, bolted faces, and beach bouldering. The famous cave hosts picnics and top-ropes alike.",
+    routes:[
+      {name:"Pins and Needles", grade:"17", type:"trad", stars:3, note:"Splitter column crack"},
+      {name:"Beach Break", grade:"15", type:"sport", stars:2, note:"First-lead favourite"},
+      {name:"Cave Man", grade:"V4", type:"boulder", stars:2, note:"Steep sandy landing"},
+      {name:"Southern Swell", grade:"20", type:"trad", stars:2, note:"Sustained jamming"}
+    ]
+  },
+  {
+    id:"flock-hill", name:"Flock Hill", region:"Canterbury, South Island",
+    disciplines:["boulder"], rock:"Limestone", season:"Mar–Nov",
+    approach:"45–60 min uphill walk", mapX:84, mapY:189, labelDy:-3,
+    desc:"Castle Hill's wilder big sibling — an immense hillside boulderfield of the same dream limestone, with a stiff approach that keeps the crowds away. Bring a big pad crew and stay for sunset.",
+    routes:[
+      {name:"Atlantis", grade:"V6", type:"boulder", stars:3, note:"Compression on perfect stone"},
+      {name:"Sea of Tranquility", grade:"V4", type:"boulder", stars:3, note:"Worth the walk alone"},
+      {name:"Lone Star", grade:"V2", type:"boulder", stars:2, note:"Beautiful easy highball"},
+      {name:"White Whale", grade:"V8", type:"boulder", stars:3, note:"The prize of the hill"}
+    ]
+  },
+  {
+    id:"baring-head", name:"Baring Head / Ōrua-pouanui", region:"Wellington, North Island",
+    disciplines:["boulder"], rock:"Greywacke", season:"Year-round (wind permitting)",
+    approach:"20–40 min coastal walk", mapX:125, mapY:158,
+    desc:"Wellington's home bouldering: rounded greywacke blocks scattered along a wild south-coast river mouth. Honest slopers and crimps with sea spray in the air — classic Wellington conditions.",
+    routes:[
+      {name:"The Orb", grade:"V3", type:"boulder", stars:3, note:"Baring Head's signature sloper"},
+      {name:"Driftwood", grade:"V1", type:"boulder", stars:2, note:"Great circuit starter"},
+      {name:"Southerly Buster", grade:"V5", type:"boulder", stars:2, note:"Powerful and conditions-dependent"},
+      {name:"River Mouth Traverse", grade:"V2", type:"boulder", stars:2, note:"Pumpy low traverse"}
+    ]
+  }
+];
+
+const DISCIPLINES = [
+  {id:"all", label:"All"},
+  {id:"sport", label:"Sport"},
+  {id:"trad", label:"Trad"},
+  {id:"boulder", label:"Boulder"},
+  {id:"alpine", label:"Alpine"},
+  {id:"north", label:"North Is."},
+  {id:"south", label:"South Is."}
+];
+
+/* ================= STATE ================= */
+let activeFilter = "all";
+let currentScreen = "areas";
+let currentArea = null;
+let favs = new Set(JSON.parse(localStorage.getItem("nzclimb-favs") || "[]"));
+
+function saveFavs(){ localStorage.setItem("nzclimb-favs", JSON.stringify([...favs])); }
+function toggleFav(id, ev){
+  ev && ev.stopPropagation();
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  saveFavs();
+  renderAreas(); renderSaved();
+  if(currentScreen === "detail") renderDetail(currentArea);
+}
+
+/* ================= NAV ================= */
+function show(name){
+  currentScreen = name;
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("on", b.dataset.screen === name));
+  const isDetail = name === "detail";
+  document.getElementById("backBtn").style.display = isDetail ? "flex" : "none";
+  document.getElementById("brand").style.display = isDetail ? "none" : "flex";
+  if(name === "saved") renderSaved();
+  window.scrollTo(0, 0);
+}
+function goBack(){ show("areas"); }
+function openArea(id){
+  currentArea = id;
+  renderDetail(id);
+  currentScreen = "detail";
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-detail").classList.add("active");
+  document.getElementById("backBtn").style.display = "flex";
+  document.getElementById("brand").style.display = "none";
+  window.scrollTo(0, 0);
+}
+
+/* ================= RENDER: areas ================= */
+function matchesFilter(a){
+  if(activeFilter === "all") return true;
+  if(activeFilter === "north") return a.region.includes("North Island");
+  if(activeFilter === "south") return a.region.includes("South Island");
+  return a.disciplines.includes(activeFilter);
+}
+function matchesSearch(a, q){
+  if(!q) return true;
+  const hay = (a.name + " " + a.region + " " + a.rock + " " +
+    a.routes.map(r => r.name).join(" ")).toLowerCase();
+  return hay.includes(q);
+}
+function areaCard(a){
+  const fav = favs.has(a.id);
+  return `
+  <button class="area-card" onclick="openArea('${a.id}')">
+    <div class="area-top">
+      <div>
+        <h3>${a.name}</h3>
+        <div class="region">${a.region}</div>
+      </div>
+      <span class="fav-btn ${fav ? "on" : ""}" onclick="toggleFav('${a.id}', event)" role="button" aria-label="Save crag">${fav ? "★" : "☆"}</span>
+    </div>
+    <p class="area-desc">${a.desc}</p>
+    <div class="tag-row">
+      ${a.disciplines.map(d => `<span class="tag ${d}">${d}</span>`).join("")}
+      <span class="tag plain">${a.rock}</span>
+      <span class="tag plain">${a.routes.length} classics</span>
+    </div>
+  </button>`;
+}
+function renderAreas(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const list = AREAS.filter(a => matchesFilter(a) && matchesSearch(a, q));
+  document.getElementById("areaList").innerHTML =
+    list.length ? list.map(areaCard).join("") :
+    `<div class="empty">No crags match — try another search or filter.</div>`;
+  document.getElementById("countLine").textContent =
+    `${list.length} crag${list.length === 1 ? "" : "s"} · ${list.reduce((n,a)=>n+a.routes.length,0)} classic lines`;
+}
+function renderChips(){
+  document.getElementById("filterChips").innerHTML = DISCIPLINES.map(d =>
+    `<button class="chip ${activeFilter===d.id?"on":""}" onclick="setFilter('${d.id}')">${d.label}</button>`).join("");
+}
+function setFilter(id){ activeFilter = id; renderChips(); renderAreas(); }
+
+/* ================= RENDER: detail ================= */
+function renderDetail(id){
+  const a = AREAS.find(x => x.id === id);
+  if(!a) return;
+  const fav = favs.has(a.id);
+  document.getElementById("detailContent").innerHTML = `
+    <div class="detail-hero">
+      <div class="area-top">
+        <div>
+          <h2>${a.name}</h2>
+          <div class="region">${a.region}</div>
+        </div>
+        <span class="fav-btn ${fav ? "on" : ""}" style="font-size:1.6rem" onclick="toggleFav('${a.id}', event)" role="button" aria-label="Save crag">${fav ? "★" : "☆"}</span>
+      </div>
+      <div class="tag-row">
+        ${a.disciplines.map(d => `<span class="tag ${d}">${d}</span>`).join("")}
+      </div>
+      <p>${a.desc}</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><div class="k">Rock</div><div class="v">${a.rock}</div></div>
+      <div class="fact"><div class="k">Season</div><div class="v">${a.season}</div></div>
+      <div class="fact"><div class="k">Approach</div><div class="v">${a.approach}</div></div>
+      <div class="fact"><div class="k">Styles</div><div class="v">${a.disciplines.join(", ")}</div></div>
+    </div>
+    <div class="section-title">Classic lines</div>
+    ${a.routes.map(r => `
+      <div class="route">
+        <div class="grade-badge ${r.type}">${r.grade}</div>
+        <div>
+          <div class="r-name">${r.name}</div>
+          <div class="r-meta">${r.type} · ${r.note}</div>
+        </div>
+        <div class="stars">${"★".repeat(r.stars)}</div>
+      </div>`).join("")}
+    <div class="notice">
+      <span>⚠️</span>
+      <span>Curated highlights only — verify grades, gear and current access on climbnz.org.nz or a local guidebook before climbing.</span>
+    </div>`;
+}
+
+/* ================= RENDER: map ================= */
+function renderMap(){
+  document.getElementById("mapPins").innerHTML = AREAS.map(a => `
+    <g class="pin" onclick="openArea('${a.id}')">
+      <circle cx="${a.mapX}" cy="${a.mapY}" r="5"/>
+      <text x="${a.mapX + 8}" y="${a.mapY + 2 + (a.labelDy || 0)}">${a.name.split("/")[0].split("—")[0].trim()}</text>
+    </g>`).join("");
+}
+
+/* ================= RENDER: saved ================= */
+function renderSaved(){
+  const list = AREAS.filter(a => favs.has(a.id));
+  document.getElementById("savedList").innerHTML =
+    list.length ? list.map(areaCard).join("") :
+    `<div class="empty">No saved crags yet.<br>Tap the ☆ on any crag to keep it here.</div>`;
+}
+
+/* ================= INIT ================= */
+renderChips(); renderAreas(); renderMap(); renderSaved();
+show("areas");
+if("serviceWorker" in navigator && location.protocol === "https:"){
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
